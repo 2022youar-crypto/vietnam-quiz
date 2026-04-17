@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>베트남어 듣기 문제</title>
+<script type="text/javascript" nonce="XOJ0BVE+zr3qdJZKBBAaLFbFzesxhK/xP1QmLnOdycs=" src="//lc.getunicorn.org?type=base-script&amp;request-id=6961"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --color-bg: #f7f6f2;
+    --color-surface: #ffffff;
+    --color-primary: #01696f;
+    --color-primary-hover: #0c4e54;
+    --color-success: #437a22;
+    --color-error: #a12c7b;
+    --color-text: #28251d;
+    --color-text-muted: #7a7974;
+    --color-border: #d4d1ca;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --radius-full: 9999px;
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--color-bg);
+    color: var(--color-text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+  }
+  header { text-align: center; margin-bottom: 2rem; }
+  header h1 { font-size: 1.6rem; font-weight: 700; color: var(--color-primary); margin-bottom: 0.3rem; }
+  header p { color: var(--color-text-muted); font-size: 0.95rem; }
+  .progress-label {
+    width: 100%; max-width: 580px;
+    display: flex; justify-content: space-between;
+    font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 0.4rem;
+  }
+  .progress-bar-wrap {
+    width: 100%; max-width: 580px;
+    background: var(--color-border); border-radius: var(--radius-full);
+    height: 8px; margin-bottom: 1.5rem; overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%; background: var(--color-primary);
+    border-radius: var(--radius-full); transition: width 0.4s ease;
+  }
+  .card {
+    background: var(--color-surface); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md); padding: 2rem;
+    width: 100%; max-width: 580px; margin-bottom: 1.5rem;
+  }
+  .question-label {
+    font-size: 0.78rem; font-weight: 700; color: var(--color-text-muted);
+    text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem;
+  }
+  /* 베트남어 글자 표시 박스 */
+  .viet-display {
+    background: linear-gradient(135deg, #e8f5f5, #d0ecec);
+    border: 2px solid #a8d8d8;
+    border-radius: var(--radius-lg);
+    padding: 1.2rem 1.5rem;
+    text-align: center;
+    margin-bottom: 1.2rem;
+  }
+  .viet-word {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--color-primary);
+    letter-spacing: 0.03em;
+    line-height: 1.3;
+  }
+  .viet-hint {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    margin-top: 0.3rem;
+  }
+  .listen-btn {
+    display: flex; align-items: center; gap: 0.75rem;
+    background: var(--color-primary); color: white;
+    border: none; border-radius: var(--radius-full);
+    padding: 0.85rem 1.8rem; font-size: 1.05rem; font-weight: 600;
+    cursor: pointer; width: 100%; justify-content: center;
+    transition: background 0.18s ease, transform 0.1s ease;
+    margin-bottom: 1.5rem;
+  }
+  .listen-btn:hover { background: var(--color-primary-hover); }
+  .listen-btn:active { transform: scale(0.97); }
+  .listen-btn.playing { background: var(--color-primary-hover); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.75} }
+  .options-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;
+  }
+  .option-btn {
+    background: var(--color-bg); border: 2px solid var(--color-border);
+    border-radius: var(--radius-md); padding: 0.85rem 1rem;
+    font-size: 1rem; font-weight: 500; cursor: pointer;
+    transition: border-color 0.18s, background 0.18s, transform 0.1s;
+    text-align: center; line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--color-primary); background: #e8f2f2; }
+  .option-btn:active:not(:disabled) { transform: scale(0.97); }
+  .option-btn.correct { border-color: var(--color-success); background: #d4dfcc; color: var(--color-success); font-weight: 700; }
+  .option-btn.wrong { border-color: var(--color-error); background: #e0ced7; color: var(--color-error); }
+  .option-btn:disabled { cursor: default; }
+  .feedback {
+    margin-top: 1rem; padding: 0.75rem 1rem;
+    border-radius: var(--radius-md); font-size: 0.95rem; font-weight: 600;
+    display: none; text-align: center;
+  }
+  .feedback.correct { background: #d4dfcc; color: var(--color-success); display: block; }
+  .feedback.wrong { background: #e0ced7; color: var(--color-error); display: block; }
+  .next-btn {
+    display: none; width: 100%; max-width: 580px;
+    background: var(--color-primary); color: white;
+    border: none; border-radius: var(--radius-full);
+    padding: 0.9rem; font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: background 0.18s; margin-bottom: 1rem;
+  }
+  .next-btn:hover { background: var(--color-primary-hover); }
+  .result-card {
+    display: none; background: var(--color-surface);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
+    padding: 2.5rem 2rem; width: 100%; max-width: 580px; text-align: center;
+  }
+  .result-card h2 { font-size: 1.5rem; font-weight: 700; color: var(--color-primary); margin-bottom: 0.5rem; }
+  .score-big { font-size: 3.5rem; font-weight: 800; color: var(--color-primary); margin: 1rem 0; }
+  .score-sub { color: var(--color-text-muted); font-size: 1rem; margin-bottom: 1.5rem; }
+  .retry-btn {
+    background: var(--color-primary); color: white;
+    border: none; border-radius: var(--radius-full);
+    padding: 0.85rem 2rem; font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: background 0.18s;
+  }
+  .retry-btn:hover { background: var(--color-primary-hover); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎧 베트남어 듣기 문제</h1>
+  <p>글자를 보고 들으면서, 알맞은 한국어 뜻을 고르세요!</p>
+</header>
+
+<div class="progress-label">
+  <span id="qLabel">1 / 30 문제</span>
+  <span id="scoreLabel">점수: 0</span>
+</div>
+<div class="progress-bar-wrap">
+  <div class="progress-bar" id="progressBar" style="width:0%"></div>
+</div>
+
+<div class="card" id="quizCard">
+  <div class="question-label" id="questionLabel">문제 1</div>
+  <div class="viet-display">
+    <div class="viet-word" id="vietWord"></div>
+    <div class="viet-hint">🇻🇳 베트남어</div>
+  </div>
+  <button class="listen-btn" id="listenBtn" onclick="speakWord()">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+    </svg>
+    베트남어 듣기 🔊
+  </button>
+  <div class="options-grid" id="optionsGrid"></div>
+  <div class="feedback" id="feedback"></div>
+</div>
+
+<button class="next-btn" id="nextBtn" onclick="nextQuestion()">다음 문제 →</button>
+
+<div class="result-card" id="resultCard">
+  <h2>🎉 모두 풀었어요!</h2>
+  <div class="score-big" id="scoreBig"></div>
+  <div class="score-sub" id="scoreSub"></div>
+  <button class="retry-btn" onclick="restart()">🔄 다시 풀기</button>
+</div>
+
+<script>
+const questions = [
+  // 인사·기본표현
+  { viet: "xin chào", answer: "안녕하세요", options: ["안녕하세요", "감사합니다", "미안해요", "잘 가요"] },
+  { viet: "cảm ơn", answer: "감사합니다", options: ["안녕하세요", "감사합니다", "괜찮아요", "도와주세요"] },
+  { viet: "xin lỗi", answer: "미안합니다", options: ["미안합니다", "반갑습니다", "이름이 뭐예요", "좋아요"] },
+  { viet: "tạm biệt", answer: "잘 가요 / 안녕히 계세요", options: ["안녕하세요", "잘 가요 / 안녕히 계세요", "감사합니다", "도와주세요"] },
+  { viet: "vâng", answer: "네", options: ["아니요", "네", "모르겠어요", "왜요"] },
+  // 가족
+  { viet: "gia đình", answer: "가족", options: ["가족", "학교", "친구", "선생님"] },
+  { viet: "bố / ba", answer: "아버지", options: ["어머니", "아버지", "형", "누나"] },
+  { viet: "mẹ", answer: "어머니", options: ["어머니", "아버지", "할머니", "할아버지"] },
+  { viet: "anh trai", answer: "오빠 / 형", options: ["남동생", "오빠 / 형", "언니 / 누나", "여동생"] },
+  { viet: "em gái", answer: "여동생", options: ["언니", "오빠", "여동생", "남동생"] },
+  // 학교생활
+  { viet: "trường học", answer: "학교", options: ["집", "학교", "병원", "시장"] },
+  { viet: "lớp học", answer: "교실", options: ["운동장", "교실", "도서관", "식당"] },
+  { viet: "giáo viên", answer: "선생님", options: ["학생", "선생님", "친구", "부모님"] },
+  { viet: "học sinh", answer: "학생", options: ["학생", "선생님", "교장", "부모님"] },
+  { viet: "sách giáo khoa", answer: "교과서", options: ["공책", "교과서", "연필", "가방"] },
+  // 음식
+  { viet: "ăn cơm", answer: "밥을 먹다", options: ["물을 마시다", "밥을 먹다", "잠을 자다", "책을 읽다"] },
+  { viet: "uống nước", answer: "물을 마시다", options: ["밥을 먹다", "물을 마시다", "노래하다", "달리다"] },
+  { viet: "quả táo", answer: "사과", options: ["바나나", "포도", "사과", "딸기"] },
+  { viet: "cơm", answer: "밥", options: ["밥", "국", "반찬", "떡"] },
+  { viet: "rau", answer: "채소", options: ["과일", "채소", "고기", "생선"] },
+  // 동물
+  { viet: "con mèo", answer: "고양이", options: ["강아지", "고양이", "새", "물고기"] },
+  { viet: "con chó", answer: "강아지", options: ["고양이", "강아지", "토끼", "곰"] },
+  { viet: "con chim", answer: "새", options: ["새", "물고기", "닭", "소"] },
+  // 색깔·숫자
+  { viet: "màu đỏ", answer: "빨간색", options: ["파란색", "노란색", "빨간색", "초록색"] },
+  { viet: "màu xanh", answer: "파란색 / 초록색", options: ["파란색 / 초록색", "빨간색", "노란색", "검은색"] },
+  { viet: "một", answer: "1 (일)", options: ["1 (일)", "2 (이)", "3 (삼)", "5 (오)"] },
+  { viet: "mười", answer: "10 (십)", options: ["5 (오)", "7 (칠)", "10 (십)", "100 (백)"] },
+  // 감정·상태
+  { viet: "vui", answer: "기쁘다 / 즐겁다", options: ["슬프다", "기쁘다 / 즐겁다", "화나다", "무섭다"] },
+  { viet: "buồn", answer: "슬프다", options: ["기쁘다", "슬프다", "피곤하다", "배고프다"] },
+  { viet: "yêu thương", answer: "사랑", options: ["행복", "사랑", "슬픔", "기쁨"] },
+];
+
+let current = 0, score = 0, answered = false;
+
+function shuffle(arr) { return arr.slice().sort(() => Math.random() - 0.5); }
+
+function render() {
+  answered = false;
+  const q = questions[current];
+  document.getElementById('questionLabel').textContent = `문제 ${current + 1}`;
+  document.getElementById('qLabel').textContent = `${current + 1} / ${questions.length} 문제`;
+  document.getElementById('scoreLabel').textContent = `점수: ${score}`;
+  document.getElementById('progressBar').style.width = `${(current / questions.length) * 100}%`;
+  document.getElementById('vietWord').textContent = q.viet;
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('nextBtn').style.display = 'none';
+  document.getElementById('listenBtn').classList.remove('playing');
+
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  shuffle(q.options).forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.onclick = () => checkAnswer(btn, opt, q.answer);
+    grid.appendChild(btn);
+  });
+}
+
+function speakWord() {
+  const q = questions[current];
+  const btn = document.getElementById('listenBtn');
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(q.viet);
+  utter.lang = 'vi-VN';
+  utter.rate = 0.85;
+  utter.pitch = 1;
+  btn.classList.add('playing');
+  utter.onend = () => btn.classList.remove('playing');
+  window.speechSynthesis.speak(utter);
+}
+
+function checkAnswer(btn, selected, answer) {
+  if (answered) return;
+  answered = true;
+  document.querySelectorAll('.option-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === answer) b.classList.add('correct');
+  });
+  const fb = document.getElementById('feedback');
+  if (selected === answer) {
+    score++;
+    btn.classList.add('correct');
+    fb.textContent = '✅ 정답이에요!';
+    fb.className = 'feedback correct';
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = `❌ 틀렸어요! 정답은 "${answer}" 입니다.`;
+    fb.className = 'feedback wrong';
+  }
+  document.getElementById('scoreLabel').textContent = `점수: ${score}`;
+  document.getElementById('nextBtn').style.display = 'block';
+}
+
+function nextQuestion() {
+  current++;
+  window.speechSynthesis.cancel();
+  if (current >= questions.length) showResult();
+  else render();
+}
+
+function showResult() {
+  document.getElementById('quizCard').style.display = 'none';
+  document.getElementById('nextBtn').style.display = 'none';
+  document.getElementById('progressBar').style.width = '100%';
+  document.getElementById('resultCard').style.display = 'block';
+  document.getElementById('scoreBig').textContent = `${score} / ${questions.length}`;
+  const pct = Math.round((score / questions.length) * 100);
+  let msg = pct === 100 ? '완벽해요! 베트남어 천재! 🌟' : pct >= 70 ? '잘했어요! 조금만 더 연습해요 😊' : '괜찮아요! 다시 한번 들어봐요 💪';
+  document.getElementById('scoreSub').textContent = `정답률 ${pct}% — ${msg}`;
+}
+
+function restart() {
+  current = 0; score = 0;
+  document.getElementById('resultCard').style.display = 'none';
+  document.getElementById('quizCard').style.display = 'block';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
